@@ -14,6 +14,7 @@ This repository is a Go service template. Keep changes small, generated-code awa
 - `internal/repo/<name>`: repository adapters.
 - `internal/repo/<name>/sqlc`: generated sqlc code for one repository/query group.
 - `internal/outbox`: outbox adapter implementation.
+- `internal/events`: generated AsyncAPI event models.
 - `internal/server`: HTTP server setup, middleware, OpenAPI validation, error mapping.
 - `internal/server/handlers`: HTTP handlers that map generated DTOs to service calls.
 - `internal/server/gen`: generated OpenAPI code.
@@ -22,6 +23,7 @@ This repository is a Go service template. Keep changes small, generated-code awa
 - `pkg/database`: reusable database helpers, including transaction context support.
 - `pkg/probes`: reusable probe state and heartbeat loop.
 - `api/openapi.yml`: OpenAPI contract.
+- `api/asyncapi.yml`: AsyncAPI event contract.
 - `api/oapi-codegen`: OpenAPI generation configs.
 - `sql/migrations`: goose migrations.
 - `sql/queries`: sqlc configs and raw SQL queries.
@@ -33,6 +35,7 @@ Do not edit generated files by hand:
 - `internal/server/gen/*.go`
 - `internal/repo/*/sqlc/*.go`
 - `internal/services/mocks/*.go`
+- `internal/events/*.gen.go`
 
 Use:
 

@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/thragg-project/rag-manager/internal/core"
+	"github.com/thragg-project/rag-manager/internal/events"
 )
 
 type (
@@ -53,7 +54,7 @@ func (s *DataSourceService) Create(
 			AggregateType: core.DatasourceAggregateType,
 			AggregateID:   *created.Id,
 			EventType:     core.DatasourceEventCreated,
-			Payload:       created,
+			Payload:       dataSourceEventPayload(*created.Id, created),
 		})
 	})
 	if err != nil {
@@ -61,6 +62,15 @@ func (s *DataSourceService) Create(
 	}
 
 	return created, nil
+}
+
+func dataSourceEventPayload(id int64, dataSource core.DataSource) events.DataSourceSchema {
+	return events.DataSourceSchema{
+		Id:          id,
+		Provider:    string(dataSource.Provider),
+		Credentials: dataSource.Credentials,
+		DataType:    string(dataSource.DataType),
+	}
 }
 
 func (s *DataSourceService) Get(ctx context.Context, id int64) (core.DataSource, error) {

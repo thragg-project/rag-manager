@@ -1,0 +1,166 @@
+asyncapi: 3.0.0
+info:
+  title: Rag Manager Events
+  version: 1.0.0
+  description: Events published to Kafka through the transactional outbox and GoBoX relay.
+defaultContentType: application/json
+servers:
+  kafka:
+    host: thragg-kafka-bootstrap.thragg-kafka.svc.cluster.local:9092
+    protocol: kafka
+channels:
+  project:
+    address: rag-manager.project
+    messages:
+      projectCreated:
+        $ref: '#/components/messages/ProjectCreated'
+  storage:
+    address: rag-manager.storage
+    messages:
+      storageCreated:
+        $ref: '#/components/messages/StorageCreated'
+  datasource:
+    address: rag-manager.datasource
+    messages:
+      datasourceCreated:
+        $ref: '#/components/messages/DataSourceCreated'
+operations:
+  publishProjectCreated:
+    action: send
+    channel:
+      $ref: '#/channels/project'
+    messages:
+      - $ref: '#/channels/project/messages/projectCreated'
+  publishStorageCreated:
+    action: send
+    channel:
+      $ref: '#/channels/storage'
+    messages:
+      - $ref: '#/channels/storage/messages/storageCreated'
+  publishDataSourceCreated:
+    action: send
+    channel:
+      $ref: '#/channels/datasource'
+    messages:
+      - $ref: '#/channels/datasource/messages/datasourceCreated'
+components:
+  messages:
+    ProjectCreated:
+      name: project.created
+      summary: A project was created.
+      headers:
+        $ref: '#/components/schemas/CreatedEventHeaders'
+      bindings:
+        kafka:
+          key:
+            type: string
+            description: Decimal string representation of the created entity ID.
+            pattern: '^[0-9]+$'
+          bindingVersion: '0.5.0'
+      payload:
+        type: string
+        contentMediaType: application/json
+        description: JSON-encoded Project object stored and forwarded as a JSON string by GoBoX v0.0.1.
+        x-decoded-payload:
+          $ref: '#/components/schemas/Project'
+        examples:
+          - '{"Id":1,"Name":"demo","DataSources":[],"Storage":{"collection":"demo","embeddingModel":"model","dimensions":"768","metric":"cosine"}}'
+    StorageCreated:
+      name: storage.created
+      summary: A storage was created.
+      headers:
+        $ref: '#/components/schemas/CreatedEventHeaders'
+      bindings:
+        kafka:
+          key:
+            type: string
+            description: Decimal string representation of the created entity ID.
+            pattern: '^[0-9]+$'
+          bindingVersion: '0.5.0'
+      payload:
+        type: string
+        contentMediaType: application/json
+        description: JSON-encoded Storage object stored and forwarded as a JSON string by GoBoX v0.0.1.
+        x-decoded-payload:
+          $ref: '#/components/schemas/Storage'
+        examples:
+          - '{"collection":"demo","embeddingModel":"model","dimensions":"768","metric":"cosine"}'
+    DataSourceCreated:
+      name: datasource.created
+      summary: A data source was created.
+      headers:
+        $ref: '#/components/schemas/CreatedEventHeaders'
+      bindings:
+        kafka:
+          key:
+            type: string
+            description: Decimal string representation of the created entity ID.
+            pattern: '^[0-9]+$'
+          bindingVersion: '0.5.0'
+      payload:
+        type: string
+        contentMediaType: application/json
+        description: JSON-encoded DataSource object stored and forwarded as a JSON string by GoBoX v0.0.1.
+        x-decoded-payload:
+          $ref: '#/components/schemas/DataSource'
+        examples:
+          - '{"Id":1,"Provider":"s3","Credentials":{},"DataType":"html"}'
+  schemas:
+    CreatedEventHeaders:
+      type: object
+      required: [id, type, headers]
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Outbox event ID.
+        type:
+          type: string
+          const: created
+        headers:
+          type: string
+          description: JSON encoding of the empty application headers string.
+          pattern: '^""$'
+    Project:
+      type: object
+      required: [Id, Name, DataSources, Storage]
+      properties:
+        Id:
+          type: integer
+          format: int64
+        Name:
+          type: string
+        DataSources:
+          type: array
+          items:
+            $ref: '#/components/schemas/DataSource'
+        Storage:
+          $ref: '#/components/schemas/Storage'
+    Storage:
+      type: object
+      required: [collection, embeddingModel, dimensions, metric]
+      properties:
+        collection:
+          type: string
+        embeddingModel:
+          type: string
+        dimensions:
+          type: string
+        metric:
+          type: string
+    DataSource:
+      type: object
+      required: [Id, Provider, Credentials, DataType]
+      properties:
+        Id:
+          type: integer
+          format: int64
+        Provider:
+          type: string
+        Credentials:
+          type: object
+          x-go-type: map[string]string
+          additionalProperties:
+            type: string
+        DataType:
+          type: string
