@@ -6,6 +6,7 @@ import (
 
 	"github.com/thragg-project/rag-manager/internal/core"
 	apperrors "github.com/thragg-project/rag-manager/internal/errors"
+	"github.com/thragg-project/rag-manager/internal/events"
 )
 
 type (
@@ -51,11 +52,24 @@ func (s *ProjectService) Create(ctx context.Context, project core.Project) (core
 			return fmt.Errorf("project id is nil after insert")
 		}
 
+		dataSources := make([]events.DataSourceSchema, 0, len(created.DataSources))
+		for _, dataSource := range created.DataSources {
+			if dataSource.Id == nil {
+				return fmt.Errorf("project datasource id is nil after insert")
+			}
+			dataSources = append(dataSources, dataSourceEventPayload(*dataSource.Id, dataSource))
+		}
+
 		return s.events.Publish(ctx, Event{
 			AggregateType: core.ProjectAggregateType,
 			AggregateID:   *created.Id,
 			EventType:     core.ProjectEventCreated,
-			Payload:       created,
+			Payload: events.ProjectSchema{
+				Id:          *created.Id,
+				Name:        created.Name,
+				DataSources: dataSources,
+				Storage:     storageEventPayload(created.Storage),
+			},
 		})
 	})
 	if err != nil {

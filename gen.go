@@ -7,5 +7,8 @@ package go_template
 //go:generate oapi-codegen -config api/oapi-codegen/spec.yaml api/openapi.yml
 //go:generate oapi-codegen -config api/oapi-codegen/types.yaml api/openapi.yml
 
+// Event models from AsyncAPI spec generation
+//go:generate go run github.com/lerenn/asyncapi-codegen/cmd/asyncapi-codegen@v0.65.1 -i api/asyncapi.yml -p events -g types -o internal/events/types.gen.go
+
 // Mocks generation
 //go:generate go run go.uber.org/mock/mockgen@v0.6.0 -source=internal/services/outbox.go -destination=internal/services/mocks/outbox_mock.go -package=mocks EventPublisher

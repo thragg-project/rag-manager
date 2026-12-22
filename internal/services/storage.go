@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/thragg-project/rag-manager/internal/core"
+	"github.com/thragg-project/rag-manager/internal/events"
 )
 
 type (
@@ -50,7 +51,7 @@ func (s *StorageService) Create(ctx context.Context, storage core.Storage) (core
 			AggregateType: core.StorageAggregateType,
 			AggregateID:   *created.Id,
 			EventType:     core.StorageEventCreated,
-			Payload:       created,
+			Payload:       storageEventPayload(created),
 		})
 	})
 	if err != nil {
@@ -58,6 +59,15 @@ func (s *StorageService) Create(ctx context.Context, storage core.Storage) (core
 	}
 
 	return created, nil
+}
+
+func storageEventPayload(storage core.Storage) events.StorageSchema {
+	return events.StorageSchema{
+		Collection:     storage.Collection,
+		EmbeddingModel: storage.EmbeddingModel,
+		Dimensions:     storage.Dimensions,
+		Metric:         storage.Metric,
+	}
 }
 
 func (s *StorageService) Get(ctx context.Context, id int64) (core.Storage, error) {

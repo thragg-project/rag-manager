@@ -22,7 +22,7 @@ spec:
       securityContext:
         seccompProfile:
           type: RuntimeDefault
-      initContainers:
+      containers:
         - name: gobox-migrate
           image: docker.io/fr33dman/gobox:v0.0.1
           command: ["/app/gobox-migrate"]
@@ -46,7 +46,6 @@ spec:
             limits:
               cpu: 250m
               memory: 256Mi
-      containers:
         - name: migrate
           image: rag-manager-image
           imagePullPolicy: IfNotPresent

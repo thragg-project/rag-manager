@@ -44,7 +44,7 @@ Configuration is read from environment variables in `internal/app/config.go`.
 | `POSTGRES_USERNAME` | required | PostgreSQL username. |
 | `POSTGRES_PASSWORD` | required | PostgreSQL password. |
 
-The migration Job runs `/app/gobox-migrate` from the pinned GoBoX image before the application migration binary. The PostgreSQL Secret must also provide `uri` (a direct PostgreSQL connection URL). The relay Deployment uses the same image version, `GOBOX_DATABASE_URL` from that Secret, and `GOBOX_KAFKA_BROKERS`. It publishes using polling to topics prefixed with `rag-manager`. Keep the image tag in sync with the Go module version.
+The migration Job runs `/app/gobox-migrate` from the pinned GoBoX image alongside the application migration binary in separate containers. The PostgreSQL Secret must also provide `uri` (a direct PostgreSQL connection URL). The relay Deployment uses the same image version, `GOBOX_DATABASE_URL` from that Secret, and `GOBOX_KAFKA_BROKERS`. It publishes using polling to topics prefixed with `rag-manager`. Keep the image tag in sync with the Go module version.
 
 ## Commands
 
@@ -58,7 +58,7 @@ Initializes local files and dependencies.
 make gen
 ```
 
-Runs SQL and OpenAPI code generation.
+Runs SQL, OpenAPI, AsyncAPI event model, and mock generation.
 
 ```sh
 make sqlcgen
@@ -131,6 +131,13 @@ After editing OpenAPI, run:
 
 ```sh
 make gen
+```
+
+The event contract is defined in `api/asyncapi.yml`. Its Go models are generated into
+`internal/events/types.gen.go` with `asyncapi-codegen`. Regenerate only these models with:
+
+```sh
+go generate -run asyncapi-codegen ./gen.go
 ```
 
 ## Database
