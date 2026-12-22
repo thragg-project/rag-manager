@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"log/slog"
 
-	"github.com/fr33dman/gobox"
 	_ "github.com/lib/pq"
 	"github.com/pressly/goose/v3"
 
@@ -52,14 +51,4 @@ func main() {
 		logger.Fatal(ctx, appLogger, "run migrations", err)
 	}
 
-	// Make outbox library migrations
-	outboxConfig := gobox.OutboxConfiguration{}
-	err = outboxConfig.LoadFromEnv()
-	if err != nil {
-		logger.Fatal(ctx, appLogger, "load outbox configuration", err)
-	}
-	err = gobox.MigrateOutboxTable(ctx, db, outboxConfig)
-	if err != nil {
-		logger.Fatal(ctx, appLogger, "run outbox migrations", err)
-	}
 }

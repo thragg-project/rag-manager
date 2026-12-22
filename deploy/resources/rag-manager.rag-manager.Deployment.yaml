@@ -64,8 +64,6 @@ spec:
                 secretKeyRef:
                   name: rag-manager-postgres
                   key: password
-            - name: GOBOX_GOOSE_TABLE_NAME
-              value: goose_db_version_outbox
           ports:
             - name: api
               containerPort: 8000

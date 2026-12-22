@@ -4,7 +4,7 @@ go 1.27.0
 
 require (
 	github.com/caarlos0/env v3.5.0+incompatible
-	github.com/fr33dman/gobox v0.0.0-20260902193127-8d46ccb5cb79
+	github.com/fr33dman/gobox v0.0.1
 	github.com/getkin/kin-openapi v0.142.0
 	github.com/jackc/pgx/v5 v5.10.0
 	github.com/labstack/echo/v4 v4.15.4

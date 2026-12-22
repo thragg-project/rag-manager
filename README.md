@@ -44,7 +44,7 @@ Configuration is read from environment variables in `internal/app/config.go`.
 | `POSTGRES_USERNAME` | required | PostgreSQL username. |
 | `POSTGRES_PASSWORD` | required | PostgreSQL password. |
 
-Outbox migration settings are loaded by `gobox.OutboxConfiguration.LoadFromEnv()`. Add the required `gobox` variables to `.env.template` when outbox configuration is finalized for a concrete service.
+The migration Job runs `/app/gobox-migrate` from the pinned GoBoX image before the application migration binary. The PostgreSQL Secret must also provide `uri` (a direct PostgreSQL connection URL). The relay Deployment uses the same image version, `GOBOX_DATABASE_URL` from that Secret, and `GOBOX_KAFKA_BROKERS`. It publishes using polling to topics prefixed with `rag-manager`. Keep the image tag in sync with the Go module version.
 
 ## Commands
 
@@ -161,11 +161,14 @@ Logs are emitted as JSON and include the application version.
 
 Kubernetes manifests are under `deploy/` and use the `go-template` namespace.
 Before applying them, provide a `go-template-postgres` Secret in that
-namespace with the keys `host`, `port`, `database`, `username`, and `password`.
+namespace with the keys `host`, `port`, `database`, `username`, and `password`, and `uri`.
 
 The manifests use `docker.io/fr33dman/go-template:latest` as the template
 image. Override it in an application overlay or update the `images` section in
 `deploy/kustomization.yaml` for the concrete Docker Hub repository and tag.
+
+The Kubernetes deployment includes a Prometheus Operator PodMonitor for relay metrics.
+Run the migration Job to completion before starting the application and relay (Argo CD uses Sync hooks and waves).
 
 Apply the base manifests with:
 
