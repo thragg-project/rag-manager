@@ -1,0 +1,12 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: rag-manager-relay
+  namespace: rag-manager-system
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: rag-manager-relay
+  podMetricsEndpoints:
+    - port: metrics
+      path: /metrics

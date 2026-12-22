@@ -5,4 +5,6 @@ resources:
   - ./extra-resources/rag-manager-system.Namespace.yaml
   - ./resources/rag-manager-migrate.rag-manager.Job.yaml
   - ./resources/rag-manager.rag-manager.Deployment.yaml
+  - ./resources/rag-manager-relay.rag-manager-system.Deployment.yaml
+  - ./resources/rag-manager-relay.rag-manager-system.PodMonitor.yaml
   - ./resources/rag-manager.rag-manager.Service.yaml

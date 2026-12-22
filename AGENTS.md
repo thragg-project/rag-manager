@@ -140,8 +140,8 @@ labels are expected to be provided by separate ARC runner scale sets.
 ## Kubernetes Manifests
 
 The base manifests in `deploy/` use the `go-template` namespace and expect a
-`go-template-postgres` Secret with `host`, `port`, `database`, `username`, and
-`password` keys. Update the image through a Kustomize overlay or the
+`go-template-postgres` Secret with `host`, `port`, `database`, `username`,
+`password`, and `uri` keys. Update the image through a Kustomize overlay or the
 `images` section in `deploy/kustomization.yaml` for a concrete application.
 
 ## Probes
